@@ -16,3 +16,8 @@ class DescarteSerializer(serializers.ModelSerializer):
             'coletado',
         ]
         read_only_fields = ['id']
+
+    def validate_peso_kg(self, valor):
+        if valor <= 0:
+            raise serializers.ValidationError('O peso deve ser maior que zero.')
+        return valor
