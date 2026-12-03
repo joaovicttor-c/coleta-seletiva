@@ -1,17 +1,16 @@
 from django.shortcuts import render
-from django.db.models import Sum
-from rest_framework import viewsets
-from rest_framework.decorators import api_view
+from django.db.models import Count, Sum
+from rest_framework import status, viewsets
+from rest_framework.decorators import action, api_view
+#from rest_framework import ValidationError
 from rest_framework.response import Response
 
 from .models import Descarte
 from .serializers import DescarteSerializer
-# Create your views here.
 
 class DescarteViewSet(viewsets.ModelViewSet):   # estilo 1 do desafio: classe com o CRUD completo (os 6 verbos)
     queryset = Descarte.objects.all()           # todos os descartes
     serializer_class = DescarteSerializer       # serializer usado para ler, validar e devolver os dados
-
 
 @api_view(['GET'])                                                                  # estilo 2 do desafio: função que aceita só GET (outros verbos devolvem 405)
 def resumo(request):                                                                # rota auxiliar: /api/descartes/resumo/
