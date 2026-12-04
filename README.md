@@ -2,11 +2,11 @@
 
 ## Integrantes
 
-João Victor (Líder)
-Davilson Nascimento
-Gabriel Queiroz
-Gutemberg Oliveira
-Samara Regina
+- João Victor (Líder)
+- Davilson Nascimento
+- Gabriel Queiroz
+- Gutemberg Oliveira
+- Samara Regina
 
 ## Descrição do problema
 
