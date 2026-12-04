@@ -1,4 +1,4 @@
-**Tema:** Grupo 35 - Reciclagem e Coleta Seletiva
+## **Tema:** Grupo 35 - Reciclagem e Coleta Seletiva
 
 ## Integrantes
 
@@ -54,13 +54,7 @@ pip install -r requirements.txt
 python manage.py migrate
 ```
 
-6. (Opcional) Crie um superusuário para acessar o admin:
-
-```bash
-python manage.py createsuperuser
-```
-
-7. Rode o servidor:
+6. Rode o servidor:
 
 ```bash
 python manage.py runserver
