@@ -201,3 +201,60 @@ Testes feitos no Postman, com o servidor rodando localmente.
 | Erro 400 (validação)           | ![Erro 400](/prints/erro-400.png)            |
 | Erro 404 (id inexistente)      | ![Erro 404](/prints/erro-404.png)            |
 | Erro 405 (verbo não permitido) | ![Erro 405](/prints/erro-405.png)            |
+
+
+## Painel administrativo
+
+Após instalar as dependências e aplicar as migrations, crie o usuário administrador no banco local:
+
+```bash
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Acesse `http://127.0.0.1:8000/admin/` e entre com o usuário criado. A tela de descartes apresenta todos os campos, filtros de material, data e situação de coleta, além de pesquisa por ponto e responsável. Não publique a senha nem o banco SQLite.
+
+## Rotas adicionais
+
+| Verbo | Rota | Descrição | Status |
+|---|---|---|---|
+| GET | `/api/descartes/total_por_material/` | Soma do peso por material | 200 |
+| POST | `/api/descartes/<id>/coletar/` | Marca como coletado; rejeita coleta repetida | 200/409 |
+
+Exemplo de GET `/api/descartes/total_por_material/` com 2,50 kg de papel:
+
+```json
+[
+  {"material":"papel","material_display":"Papel","total_kg":2.5},
+  {"material":"plastico","material_display":"Plástico","total_kg":0.0},
+  {"material":"vidro","material_display":"Vidro","total_kg":0.0},
+  {"material":"metal","material_display":"Metal","total_kg":0.0}
+]
+```
+
+GET `/api/descartes/resumo/` retorna a quantidade e o peso total, por exemplo `{"total_descartes":1,"peso_total_kg":2.5}`. GET `/api/descartes/1/` retorna o objeto individual no formato da resposta POST. POST `/api/descartes/1/coletar/` não exige corpo e devolve o objeto atualizado com `coletado: true`; se repetido, retorna 409 e `{"detail":"Este descarte já foi coletado."}`.
+
+## Filtros e recursos extras
+
+- `?material=papel&coletado=false`: filtra descartes de papel pendentes.
+- `?search=Centro`: busca ponto, responsável ou material.
+- `?ordering=-peso_kg`: ordena por peso decrescente.
+- `?page=2`: consulta a segunda página (10 registros por página).
+
+A listagem atual usa paginação. O exemplo GET e o print anteriores registram a versão anterior à paginação; o novo formato é:
+
+```json
+{"count":1,"next":null,"previous":null,"results":[{"id":1,"ponto_coleta":"Centro","material":"papel","peso_kg":"2.50","data":"2026-12-03","responsavel":"Maria","coletado":false}]}
+```
+
+## Testes automatizados
+
+```bash
+python manage.py test
+```
+
+Os sete testes cobrem CRUD, validações, filtros e totais, coleta repetida, registro no admin, paginação e método não permitido. O código foi validado localmente com Django 6.1.3.
+
+## Arquitetura
+
+Cliente → URLs/Router → ViewSet → Serializer → Model → SQLite. O Admin utiliza o mesmo model. A API é destinada à demonstração local; não é uma configuração de produção.
