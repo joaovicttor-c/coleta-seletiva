@@ -1,4 +1,4 @@
-## **Tema:** Grupo 35 - Reciclagem e Coleta Seletiva
+## Grupo 35 - **Tema:** Reciclagem e Coleta Seletiva
 
 ## Integrantes
 
