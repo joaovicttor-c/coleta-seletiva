@@ -31,6 +31,25 @@ class Material(models.Model):
         return self.nome
 
 
+class Coleta(models.Model):
+    """Recolhimento de vários descartes de uma vez."""
+
+    class Status(models.TextChoices):
+        AGENDADA = 'agendada', 'Agendada'
+        REALIZADA = 'realizada', 'Realizada'
+
+    data_coleta = models.DateTimeField()
+    peso_total_kg = models.DecimalField(max_digits=8, decimal_places=2)
+    responsavel = models.CharField(max_length=100)
+    status = models.CharField(max_length=10, choices=Status.choices)
+
+    class Meta:
+        ordering = ['-data_coleta']  # coletas mais recentes primeiro
+
+    def __str__(self):
+        return f'Coleta de {self.data_coleta:%d/%m/%Y %H:%M} ({self.get_status_display()})'
+
+
 class Descarte(models.Model):
     class Material(models.TextChoices):
         PAPEL = "papel", "Papel"
