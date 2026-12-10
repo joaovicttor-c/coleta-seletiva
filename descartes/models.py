@@ -51,14 +51,13 @@ class Coleta(models.Model):
 
 
 class Descarte(models.Model):
-    class Material(models.TextChoices):
-        PAPEL = "papel", "Papel"
-        PLASTICO = "plastico", "Plástico"
-        VIDRO = "vidro", "Vidro"
-        METAL = "metal", "Metal"
-
-    ponto_coleta = models.CharField(max_length=100)               # texto
-    material = models.CharField(max_length=10, choices=Material.choices)  # texto com opções
+    # PROTECT: não deixa apagar um ponto ou material que já tem descartes (o histórico não pode sumir)
+    ponto_coleta = models.ForeignKey(PontoColeta, on_delete=models.PROTECT, related_name='descartes')
+    material = models.ForeignKey(Material, on_delete=models.PROTECT, related_name='descartes')
+    # SET_NULL: a ligação é opcional; fica vazia até ser coletado e, se a coleta for apagada, o descarte continua existindo
+    coleta = models.ForeignKey(
+        Coleta, on_delete=models.SET_NULL, null=True, blank=True, related_name='descartes'
+    )
     peso_kg = models.DecimalField(max_digits=8, decimal_places=2)  # número com 2 casas decimais
     data = models.DateField()                                      # data do descarte
     responsavel = models.CharField(max_length=100)                 # texto
