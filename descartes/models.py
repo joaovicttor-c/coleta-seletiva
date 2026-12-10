@@ -1,6 +1,36 @@
 from django.db import models
 
 
+class PontoColeta(models.Model):
+    """Local onde as pessoas deixam o material reciclável."""
+
+    nome = models.CharField(max_length=100)
+    endereco = models.CharField(max_length=200)
+    bairro = models.CharField(max_length=80)
+    capacidade_kg = models.DecimalField(max_digits=8, decimal_places=2)  # quanto o ponto aguenta, em kg
+
+    class Meta:
+        ordering = ['nome']
+
+    def __str__(self):
+        return self.nome
+
+
+class Material(models.Model):
+    """Tipo de material reciclável (papel, plástico, vidro, metal...)."""
+
+    nome = models.CharField(max_length=50, unique=True)             # não pode cadastrar o mesmo material duas vezes
+    descricao = models.TextField()
+    reciclavel = models.BooleanField()
+    valor_por_kg = models.DecimalField(max_digits=6, decimal_places=2)  # dinheiro: sempre Decimal, nunca Float
+
+    class Meta:
+        ordering = ['nome']
+
+    def __str__(self):
+        return self.nome
+
+
 class Descarte(models.Model):
     class Material(models.TextChoices):
         PAPEL = "papel", "Papel"
