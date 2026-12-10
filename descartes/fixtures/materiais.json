@@ -1,0 +1,42 @@
+[
+  {
+    "model": "descartes.material",
+    "pk": 1,
+    "fields": {
+      "nome": "Papel",
+      "descricao": "Jornais, revistas, caixas de papelão e papel de escritório.",
+      "reciclavel": true,
+      "valor_por_kg": "0.30"
+    }
+  },
+  {
+    "model": "descartes.material",
+    "pk": 2,
+    "fields": {
+      "nome": "Plástico",
+      "descricao": "Garrafas PET, embalagens e sacolas plásticas limpas.",
+      "reciclavel": true,
+      "valor_por_kg": "3.00"
+    }
+  },
+  {
+    "model": "descartes.material",
+    "pk": 3,
+    "fields": {
+      "nome": "Vidro",
+      "descricao": "Garrafas e potes de vidro, sem tampa.",
+      "reciclavel": true,
+      "valor_por_kg": "0.25"
+    }
+  },
+  {
+    "model": "descartes.material",
+    "pk": 4,
+    "fields": {
+      "nome": "Metal",
+      "descricao": "Latas de alumínio e de aço, e sucata metálica.",
+      "reciclavel": true,
+      "valor_por_kg": "5.00"
+    }
+  }
+]
