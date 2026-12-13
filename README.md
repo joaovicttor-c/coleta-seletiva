@@ -1,263 +1,182 @@
-## Grupo 35 - **Tema:** Reciclagem e Coleta Seletiva
+# Grupo 35 — Reciclagem e Coleta Seletiva
 
-## Integrantes
+**Entrega 2 · Django REST Framework · MySQL 8.0 · Docker Compose**
 
-- João Victor (Líder)
-- Davilson Nascimento
-- Gabriel Queiroz
-- Gutemberg Oliveira
-- Samara Regina
+**Integrantes:** João Victor (líder), Davilson Nascimento, Gabriel Queiroz, Gutemberg Oliveira e Samara Regina.
 
-## Descrição do problema
+A API organiza o registro municipal de descartes recicláveis. Cada descarte registra o ponto de coleta, o material, o peso, a data e o responsável. Pode também ser vinculado a uma coleta.
 
-A prefeitura registra os descartes de material reciclável feitos em cada ponto de coleta, mas não tem um sistema único para guardar e consultar esses registros. Esta API permite cadastrar, listar, atualizar e remover descartes (papel, plástico, vidro e metal), informando o ponto de coleta, o peso em quilos, a data, o responsável e se o material já foi coletado. Também é possível filtrar a listagem por material e por situação de coleta.
+## Instalação do zero
 
-## Como instalar e rodar
-
-1. Clone o repositório e entre na pasta:
+Tenha Git, Python 3, Docker com Compose e, para a demonstração do banco, DBeaver. Execute a aplicação Django no computador e o MySQL no Docker.
 
 ```bash
 git clone https://github.com/joaovicttor-c/coleta-seletiva.git
 cd coleta-seletiva
 ```
 
-2. Crie o ambiente virtual:
+Copie o arquivo de exemplo para o ambiente local:
 
 ```bash
+# Linux/macOS
+cp .env.example .env
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
+```
+
+Edite o .env e troque os valores de MYSQL_ROOT_PASSWORD e DB_PASSWORD. Mantenha DB_HOST=127.0.0.1 e use em DB_PORT a porta publicada para o MySQL. O Django usa DB_USER, o usuário comum criado pelo Compose. Mantenha .env, venv e senhas fora do Git.
+
+```bash
+docker compose up -d --wait
+docker compose ps
 python -m venv venv
 ```
 
-3. Ative o ambiente virtual (quando ativo, aparece `(venv)` no início da linha do terminal):
+Confirme o estado healthy do serviço db. Ative o ambiente conforme seu terminal:
 
-```powershell
-# Windows (PowerShell)
-venv\Scripts\Activate.ps1
-
-# Windows (cmd)
-venv\Scripts\activate.bat
-
-# Linux ou macOS
+```bash
+# Linux/macOS
 source venv/bin/activate
 ```
 
-Se o PowerShell bloquear a execução de scripts, rode uma vez: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-
-4. Instale as dependências:
-
-```bash
-pip install -r requirements.txt
+```powershell
+# Windows PowerShell
+.\venv\Scripts\Activate.ps1
 ```
 
-5. Crie as tabelas do banco:
-
 ```bash
+python -m pip install -r requirements.txt
 python manage.py migrate
-```
-
-6. Rode o servidor:
-
-```bash
-python manage.py runserver
-```
-
-A API fica disponível em `http://127.0.0.1:8000/api/descartes/`.
-
-## Endpoints
-
-Todas as rotas usam o prefixo `/api/`.
-
-| Verbo  | Rota                     | Descrição                               | Status de sucesso |
-| ------ | ------------------------ | --------------------------------------- | ----------------- |
-| GET    | `/api/descartes/`        | Lista os descartes (aceita filtros)     | 200               |
-| POST   | `/api/descartes/`        | Cria um descarte                        | 201               |
-| GET    | `/api/descartes/<id>/`   | Detalha um descarte                     | 200               |
-| PUT    | `/api/descartes/<id>/`   | Substitui um descarte (todos os campos) | 200               |
-| PATCH  | `/api/descartes/<id>/`   | Altera parcialmente um descarte         | 200               |
-| DELETE | `/api/descartes/<id>/`   | Remove um descarte                      | 204               |
-| GET    | `/api/descartes/resumo/` | Total de descartes e peso total         | 200               |
-
-## Exemplos de requisição e resposta
-
-### POST /api/descartes/ (201)
-
-Requisição:
-
-```json
-{
-  "ponto_coleta": "Centro",
-  "material": "papel",
-  "peso_kg": 2.5,
-  "data": "2026-12-03",
-  "responsavel": "Maria",
-  "coletado": false
-}
-```
-
-Resposta:
-
-```json
-{
-  "id": 1,
-  "ponto_coleta": "Centro",
-  "material": "papel",
-  "peso_kg": "2.50",
-  "data": "2026-12-03",
-  "responsavel": "Maria",
-  "coletado": false
-}
-```
-
-### GET /api/descartes/ (200)
-
-Resposta:
-
-```json
-[
-  {
-    "id": 1,
-    "ponto_coleta": "Centro",
-    "material": "papel",
-    "peso_kg": "2.50",
-    "data": "2026-12-03",
-    "responsavel": "Maria",
-    "coletado": false
-  }
-]
-```
-
-### PUT /api/descartes/1/ (200)
-
-Exige todos os campos.
-
-Requisição:
-
-```json
-{
-  "ponto_coleta": "Centro",
-  "material": "vidro",
-  "peso_kg": 4,
-  "data": "2026-12-03",
-  "responsavel": "Maria",
-  "coletado": true
-}
-```
-
-Resposta:
-
-```json
-{
-  "id": 1,
-  "ponto_coleta": "Centro",
-  "material": "vidro",
-  "peso_kg": "4.00",
-  "data": "2026-12-03",
-  "responsavel": "Maria",
-  "coletado": true
-}
-```
-
-### PATCH /api/descartes/1/ (200)
-
-Aceita só os campos que mudam.
-
-Requisição:
-
-```json
-{
-  "coletado": false
-}
-```
-
-Resposta:
-
-```json
-{
-  "id": 1,
-  "ponto_coleta": "Centro",
-  "material": "vidro",
-  "peso_kg": "4.00",
-  "data": "2026-12-03",
-  "responsavel": "Maria",
-  "coletado": false
-}
-```
-
-### DELETE /api/descartes/1/ (204)
-
-Sem corpo na requisição e sem corpo na resposta.
-
-## Prints dos testes
-
-Testes feitos no Postman, com o servidor rodando localmente.
-
-| Teste                          | Print                                        |
-| ------------------------------ | -------------------------------------------- |
-| POST criar (201)               | ![POST criar](/prints/post-201.png)          |
-| GET listar (200)               | ![GET listar](/prints/get-lista-200.png)     |
-| GET detalhar (200)             | ![GET detalhar](/prints/get-detalhe-200.png) |
-| PUT substituir (200)           | ![PUT](/prints/put-200.png)                  |
-| PATCH parcial (200)            | ![PATCH](/prints/patch-200.png)              |
-| DELETE remover (204)           | ![DELETE](/prints/delete-204.png)            |
-| Erro 400 (validação)           | ![Erro 400](/prints/erro-400.png)            |
-| Erro 404 (id inexistente)      | ![Erro 404](/prints/erro-404.png)            |
-| Erro 405 (verbo não permitido) | ![Erro 405](/prints/erro-405.png)            |
-
-
-## Painel administrativo
-
-Após instalar as dependências e aplicar as migrations, crie o usuário administrador no banco local:
-
-```bash
+python manage.py makemigrations --check --dry-run
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Acesse `http://127.0.0.1:8000/admin/` e entre com o usuário criado. A tela de descartes apresenta todos os campos, filtros de material, data e situação de coleta, além de pesquisa por ponto e responsável. Não publique a senha nem o banco SQLite.
+No Linux, se mysqlclient exigir compilação, instale os cabeçalhos de desenvolvimento do MySQL ou MariaDB, os do Python, um compilador e pkg-config pelo gerenciador de pacotes da distribuição. A API fica em http://127.0.0.1:8000/api/ e o Django Admin em http://127.0.0.1:8000/admin/. Crie o superusuário no ambiente local e guarde sua senha fora do Git.
 
-## Rotas adicionais
+Para rodar a suíte, execute python manage.py test. O usuário de teste precisa poder criar e remover o banco de teste, normalmente test_ seguido de DB_NAME. Se o banco negar essa operação, peça ao administrador local que autorize o usuário da aplicação especificamente nesse banco de teste. O MySQL mantém os dados no volume mysql_data. Alterar a senha no .env após a primeira inicialização não modifica usuários já gravados no volume.
 
-| Verbo | Rota | Descrição | Status |
-|---|---|---|---|
-| GET | `/api/descartes/total_por_material/` | Soma do peso por material | 200 |
-| POST | `/api/descartes/<id>/coletar/` | Marca como coletado; rejeita coleta repetida | 200/409 |
+## Modelo de dados
 
-Exemplo de GET `/api/descartes/total_por_material/` com 2,50 kg de papel:
+```mermaid
+erDiagram
+    PONTO_COLETA ||--o{ DESCARTE : recebe
+    MATERIAL ||--o{ DESCARTE : classifica
+    COLETA o|--o{ DESCARTE : agrupa
+    PONTO_COLETA {
+        bigint id PK
+        string nome
+        string endereco
+        string bairro
+        decimal capacidade_kg
+    }
+    MATERIAL {
+        bigint id PK
+        string nome UK
+        text descricao
+        boolean reciclavel
+        decimal valor_por_kg
+    }
+    COLETA {
+        bigint id PK
+        datetime data_coleta
+        decimal peso_total_kg
+        string responsavel
+        string status
+    }
+    DESCARTE {
+        bigint id PK
+        bigint ponto_coleta_id FK
+        bigint material_id FK
+        bigint coleta_id FK
+        decimal peso_kg
+        date data
+        string responsavel
+        boolean coletado
+    }
+```
+
+| Entidade | Campos próprios além do ID | Relacionamentos |
+|---|---|---|
+| PontoColeta | nome, endereco, bairro, capacidade_kg | Um ponto recebe zero ou mais descartes. |
+| Material | nome (único), descricao, reciclavel, valor_por_kg | Um material classifica zero ou mais descartes. |
+| Coleta | data_coleta, peso_total_kg, responsavel, status | Uma coleta agrupa zero ou mais descartes. Status agendada ou realizada. |
+| Descarte | peso_kg, data, responsavel, coletado | Um ponto e um material obrigatórios. Coleta opcional. |
+
+| Chave estrangeira | on_delete | Motivo |
+|---|---|---|
+| Descarte.ponto_coleta | PROTECT | Preserva o histórico do ponto. A API devolve 409 se ele estiver em uso. |
+| Descarte.material | PROTECT | Preserva a classificação dos descartes registrados. A API devolve 409 se o material estiver em uso. |
+| Descarte.coleta | SET_NULL | A remoção da coleta desvincula o descarte e preserva seu registro. |
+
+As três relações usam related_name=descartes. A API de coletas devolve os IDs dos descartes vinculados nessa lista de leitura.
+
+## API
+
+| Recurso | Lista e criação | Detalhe, edição e exclusão |
+|---|---|---|
+| Pontos de coleta | /api/pontos_coleta/ | /api/pontos_coleta/{id}/ |
+| Materiais | /api/materiais/ | /api/materiais/{id}/ |
+| Coletas | /api/coletas/ | /api/coletas/{id}/ |
+| Descartes | /api/descartes/ | /api/descartes/{id}/ |
+
+Na coleção, GET lista (200) e POST cria (201). No detalhe, GET consulta (200), PUT substitui (200), PATCH edita parcialmente (200) e DELETE remove (204), salvo proteção. Dados inválidos ou FKs inexistentes retornam 400, recurso inexistente retorna 404 e método não aceito retorna 405.
+
+| Método | Rota adicional | Resultado |
+|---|---|---|
+| GET | /api/descartes/resumo/ | 200, quantidade e peso total, com subtotais por ponto. |
+| GET | /api/descartes/total_por_material/ | 200, lista com ID, nome e peso total por material. |
+| POST | /api/descartes/{id}/coletar/ | 200, marca coletado; segunda chamada retorna 409. A ação não vincula automaticamente uma coleta. |
+
+### Exemplos JSON para POST
+
+Envie Content-Type application/json. Crie primeiro o ponto, o material e, se desejar vinculá-la, a coleta. Troque os IDs de exemplo pelos devolvidos pela API.
+
+**/api/pontos_coleta/**
 
 ```json
-[
-  {"material":"papel","material_display":"Papel","total_kg":2.5},
-  {"material":"plastico","material_display":"Plástico","total_kg":0.0},
-  {"material":"vidro","material_display":"Vidro","total_kg":0.0},
-  {"material":"metal","material_display":"Metal","total_kg":0.0}
-]
+{"nome":"Ecoponto Centro","endereco":"Rua das Flores, 10","bairro":"Centro","capacidade_kg":"250.00"}
 ```
 
-GET `/api/descartes/resumo/` retorna a quantidade e o peso total, por exemplo `{"total_descartes":1,"peso_total_kg":2.5}`. GET `/api/descartes/1/` retorna o objeto individual no formato da resposta POST. POST `/api/descartes/1/coletar/` não exige corpo e devolve o objeto atualizado com `coletado: true`; se repetido, retorna 409 e `{"detail":"Este descarte já foi coletado."}`.
-
-## Filtros e recursos extras
-
-- `?material=papel&coletado=false`: filtra descartes de papel pendentes.
-- `?search=Centro`: busca ponto, responsável ou material.
-- `?ordering=-peso_kg`: ordena por peso decrescente.
-- `?page=2`: consulta a segunda página (10 registros por página).
-
-A listagem atual usa paginação. O exemplo GET e o print anteriores registram a versão anterior à paginação; o novo formato é:
+**/api/materiais/**
 
 ```json
-{"count":1,"next":null,"previous":null,"results":[{"id":1,"ponto_coleta":"Centro","material":"papel","peso_kg":"2.50","data":"2026-12-03","responsavel":"Maria","coletado":false}]}
+{"nome":"Papel","descricao":"Papel seco e limpo","reciclavel":true,"valor_por_kg":"0.50"}
 ```
 
-## Testes automatizados
+**/api/coletas/**
 
-```bash
-python manage.py test
+```json
+{"data_coleta":"2026-12-12T09:00:00-03:00","peso_total_kg":"2.50","responsavel":"Equipe A","status":"agendada"}
 ```
 
-Os sete testes cobrem CRUD, validações, filtros e totais, coleta repetida, registro no admin, paginação e método não permitido. O código foi validado localmente com Django 6.1.3.
+**/api/descartes/**
 
-## Arquitetura
+```json
+{"ponto_coleta":1,"material":1,"coleta":1,"peso_kg":"2.50","data":"2026-12-12","responsavel":"Equipe A","coletado":false}
+```
 
-Cliente → URLs/Router → ViewSet → Serializer → Model → SQLite. O Admin utiliza o mesmo model. A API é destinada à demonstração local; não é uma configuração de produção.
+A resposta 201 do descarte também inclui id, ponto_coleta_nome e material_nome. O campo coleta pode ser omitido ou enviado como null. Cada chave estrangeira informada deve corresponder a um registro existente.
 
-## Conexão do banco MySQL no DBeaver
-![Conexão DBeaver](/prints/conexao-dbeaver.png)
+Em GET /api/descartes/, combine ponto_coleta, material e coleta por ID, coletado=true ou false, search por ponto, material ou responsável, e ordering por data, peso_kg ou id. Exemplo de consulta:
+
+```text
+GET /api/descartes/?ponto_coleta=1&material=1&coletado=false&ordering=-peso_kg&page=1
+```
+
+A listagem de descartes retorna 10 registros por página dentro de results, com count, next e previous. Para demonstrar o 409, tente excluir o ponto ou o material associado enquanto o descarte ainda existir.
+
+## DBeaver e evidências
+
+Crie uma conexão MySQL com DB_HOST, DB_PORT, DB_NAME, DB_USER e DB_PASSWORD do .env. Depois do migrate, atualize o esquema e expanda Tables. Para o View Diagram, selecione as tabelas descartes_pontocoleta, descartes_material, descartes_coleta e descartes_descarte e abra o diagrama. Registre uma captura das tabelas e outra do diagrama, com as três relações visíveis e sem credenciais na tela.
+
+![Captura de conexão ao MySQL feita pelo grupo](prints/conexao-dbeaver.png)
+
+A captura acima registra a conexão. As capturas das tabelas e do View Diagram estão pendentes de anexação.
+
+### Evidências da Entrega 1
+
+Os [prints do Postman](prints/) registram o CRUD e os erros 400, 404 e 405 da versão anterior. Os exemplos desta página seguem o esquema MySQL da Entrega 2.
