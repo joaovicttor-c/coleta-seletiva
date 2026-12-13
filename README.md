@@ -259,5 +259,5 @@ Os sete testes cobrem CRUD, validações, filtros e totais, coleta repetida, reg
 
 Cliente → URLs/Router → ViewSet → Serializer → Model → SQLite. O Admin utiliza o mesmo model. A API é destinada à demonstração local; não é uma configuração de produção.
 
-## Conexão do MySQL feita no DBeaver
+## Conexão do banco MySQL no DBeaver
 ![Conexão DBeaver](/prints/conexao-dbeaver.png)
