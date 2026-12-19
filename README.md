@@ -171,11 +171,13 @@ A listagem de descartes retorna 10 registros por página dentro de results, com 
 
 ## DBeaver e evidências
 
-Crie uma conexão MySQL com DB_HOST, DB_PORT, DB_NAME, DB_USER e DB_PASSWORD do .env. Depois do migrate, atualize o esquema e expanda Tables. Para o View Diagram, selecione as tabelas descartes_pontocoleta, descartes_material, descartes_coleta e descartes_descarte e abra o diagrama. Registre uma captura das tabelas e outra do diagrama, com as três relações visíveis e sem credenciais na tela.
+Crie uma conexão MySQL com DB_HOST, DB_PORT, DB_NAME, DB_USER e DB_PASSWORD do .env. Depois do migrate, atualize o esquema e expanda Tables. Para o View Diagram, selecione as tabelas descartes_pontocoleta, descartes_material, descartes_coleta e descartes_descarte e abra o diagrama. Na captura, a árvore à esquerda mostra as tabelas do esquema e a aba Diagram mostra as três chaves estrangeiras de descartes_descarte.
 
 ![Captura de conexão ao MySQL feita pelo grupo](prints/conexao-dbeaver.png)
 
-A captura acima registra a conexão. As capturas das tabelas e do View Diagram estão pendentes de anexação.
+![DBeaver com as tabelas do esquema descartes_db e o diagrama de relacionamentos](dbeaver-tabelas-diagrama.png)
+
+*Captura do grupo no DBeaver. As quatro tabelas do projeto aparecem junto das tabelas internas do Django.*
 
 ### Evidências da Entrega 1
 
