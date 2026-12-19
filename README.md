@@ -57,7 +57,31 @@ python manage.py runserver
 
 No Linux, se mysqlclient exigir compilação, instale os cabeçalhos de desenvolvimento do MySQL ou MariaDB, os do Python, um compilador e pkg-config pelo gerenciador de pacotes da distribuição. A API fica em http://127.0.0.1:8000/api/ e o Django Admin em http://127.0.0.1:8000/admin/. Crie o superusuário no ambiente local e guarde sua senha fora do Git.
 
-Para rodar a suíte, execute python manage.py test. O usuário de teste precisa poder criar e remover o banco de teste, normalmente test_ seguido de DB_NAME. Se o banco negar essa operação, peça ao administrador local que autorize o usuário da aplicação especificamente nesse banco de teste. O MySQL mantém os dados no volume mysql_data. Alterar a senha no .env após a primeira inicialização não modifica usuários já gravados no volume.
+## Testes automatizados
+
+O `python manage.py test` cria um banco temporário chamado `test_` seguido do `DB_NAME` (por padrão, `test_descartes_db`) e o apaga no final. O usuário da aplicação só tem permissão sobre o banco `DB_NAME`, então é preciso autorizá-lo uma única vez a criar bancos `test_*`.
+
+Com o container `db` em estado `healthy`, entre no MySQL como administrador e digite a senha `MYSQL_ROOT_PASSWORD` do `.env`:
+
+```bash
+docker compose exec db mysql -u root -p
+```
+
+No prompt `mysql>`, rode os comandos abaixo, trocando `descartes_user` pelo valor de `DB_USER` do seu `.env`. Atenção às crases e à barra invertida antes do `_`:
+
+```sql
+GRANT ALL PRIVILEGES ON `test\_%`.* TO 'descartes_user'@'%';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+Depois, rode a suíte (o resultado esperado é `OK`):
+
+```bash
+python manage.py test
+```
+
+Se aparecer `Access denied ... to database 'test_descartes_db'`, o `GRANT` não foi aplicado. Repita o comando acima. O MySQL guarda os dados e as permissões no volume `mysql_data`, então o `GRANT` precisa ser refeito sempre que o volume for apagado com `docker compose down -v`. Alterar a senha no `.env` depois da primeira inicialização não modifica usuários já gravados no volume.
 
 ## Modelo de dados
 
